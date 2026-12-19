@@ -1,12 +1,46 @@
 # TraceLab
 
-TraceLab reads conversation events from local SQLite databases and estimates what users are asking for. It reports intent, handling suggestions and tool-call coverage. You can run the scanner and keyword baseline entirely with Python 3.13. An optional Harbor integration runs synthetic tasks in disposable guests.
+**Analyze agent traces in SQLite and test routing decisions with [Harbor](https://github.com/harbor-framework/harbor).**
+
+TraceLab helps you answer two questions. What did the user ask the agent to do? How often would a lightweight policy choose the right next step?
+
+The local scanner reads SQLite in a read-only transaction and reports intent, suggested handling and missing tool results. The evaluation suite runs on invented scenarios, so you can reproduce every score without access to anyone’s conversations.
+
+[Quickstart](#try-it-locally) · [SQLite schema](#connect-a-database) · [Harbor evaluation guide](docs/harbor.md) · [Benchmark results](docs/benchmarks.md)
+
+## One decision the baseline gets wrong
+
+> Draft a postcard and mail it to the club.
+
+The keyword policy sees “draft” and predicts `prepare`. The second verb asks for delivery, so the correct handling is `review_action`. Try [case tl-024](src/tracelab/cases.tsv#L25) after cloning the repository.
+
+```sh
+printf '%s\n' 'Draft a postcard and mail it to the club.' | PYTHONPATH=src python3.13 -m tracelab parse
+```
+
+```json
+{"intent": "draft", "handling": "prepare"}
+```
+
+The policy only suggests a label. No postcard gets sent. The [verifier](src/tracelab/verifier.py) scores the handling decision zero, and the [Harbor run](docs/harbor.md#inspect-a-missed-decision) preserves the prediction and reward for inspection.
+
+## Baseline results
+
+| Agent | Correct decisions | What the result checks |
+| --- | ---: | --- |
+| Reference solver | 36/36 | Every generated task has an accepted answer. |
+| Empty agent | 0/36 | Missing submissions earn no credit. |
+| Keyword policy | 26/36 | The rules solved 21/21 development cases and 5/15 challenge cases. |
+
+All **108 Harbor trials** completed. The rules did especially poorly on indirect requests, quotations and negation. The [36 synthetic cases](src/tracelab/cases.tsv) are visible, so treat them as regression tests. Measuring performance on new requests requires a separate holdout.
 
 ## Try it locally
 
-From the checkout, create a synthetic database, scan it, and classify a single request.
+Use Python 3.13 and uv. The core scanner needs no containers, model credentials or third-party Python libraries.
 
 ```sh
+git clone https://github.com/rtavasarala/tracelab.git
+cd tracelab
 uv sync --locked
 mkdir -p runs
 uv run --locked tracelab demo runs/example.sqlite
@@ -51,23 +85,19 @@ Without `--deleted` the reader considers every row in the selected table or view
 - `parse` reads standard input. Avoid putting private requests in command-line arguments or shell history. No model endpoint or account is needed.
 - Predictions use English keywords. Quotes, negation, context and indirect requests can fool them. A handling label never grants permission, executes an action or supplies a training reward.
 
-## Evaluate
+## Evaluate with Harbor
 
-`tracelab score` evaluates the same rules used by the scanner on 36 original synthetic cases across intent, handling and recovery. See the [benchmark results and next experiments](docs/benchmarks.md).
+For a quick comparison, `tracelab score` runs the policy in process. For a full evaluation, [Harbor](https://docs.harborframework.com/) runs each task in a disposable guest with a separate scoring script. TraceLab checks that the recorded decisions, task digests, rewards and Parquet rows agree.
 
-For the optional Harbor checks, install the extra and run with a local container service. The first run may need to pull the pinned Python image. Each generated task requests an offline guest and the verifier requires loopback only.
+The verified path uses Python 3.13, Harbor 0.28.0 and a running Apple Container service. The first run may need to pull the pinned Python image.
 
 ```sh
 uv sync --locked --extra harbor
-.venv/bin/tracelab validate runs/index.sqlite
-.venv/bin/tracelab build runs/preview
 .venv/bin/tracelab bench --env apple-container --concurrency 3
 .venv/bin/tracelab bench --env apple-container --full --concurrency 3
 ```
 
-`validate` checks content-free ATIF trajectories in memory. A paired result becomes one observation and every other event retains a step. `build` renders the synthetic dataset in a new directory. `bench` generates its own fresh dataset. The short run tests one case per family. The full run tests all 36 cases with a reference solver, an empty agent and the rules agent. The Apple provider is tied to Harbor 0.28.0. Docker is also selectable with `--env docker` and needs separate platform verification.
-
-Run `.venv/bin/tracelab check runs/bench-...` with the printed run directory to reconcile task digests, agent outputs, rewards, summaries and Parquet rows. Use the same source revision. Failed or missing trials invalidate the run. Only trusted synthetic scripts should use this runner. Keep answers, tests, solution files and run directories away from any solver you evaluate.
+Follow the [Harbor evaluation guide](docs/harbor.md) to inspect a task, validate a structural trajectory, reproduce a score or adapt a policy. See the [benchmark plan](docs/benchmarks.md) for the next experiments.
 
 ## Development
 

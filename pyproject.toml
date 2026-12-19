@@ -6,6 +6,11 @@ requires-python = ">=3.13,<3.14"
 readme = "README.md"
 dependencies = []
 
+[project.urls]
+Repository = "https://github.com/rtavasarala/tracelab"
+Documentation = "https://github.com/rtavasarala/tracelab/blob/main/docs/harbor.md"
+Issues = "https://github.com/rtavasarala/tracelab/issues"
+
 [project.optional-dependencies]
 harbor = ["harbor==0.28.0", "duckdb>=1.4,<2"]
 

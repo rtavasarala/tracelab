@@ -2,7 +2,9 @@
 
 ## Baseline
 
-The [36 synthetic scenarios](../src/tracelab/cases.tsv) are public to the solver developer. They are useful for regression tests. Claims about generalization require new, independent cases.
+[Reproduce the Harbor run](harbor.md) · [Baseline source revision](https://github.com/rtavasarala/tracelab/tree/608577dba3c3de8a704f04535a6d40e2b5753566)
+
+The [36 synthetic scenarios](../src/tracelab/cases.tsv) are visible to the solver developer. They are useful for regression tests. Claims about generalization require new, independent cases.
 
 | Task | Development | Challenge | Total |
 | --- | ---: | ---: | ---: |
