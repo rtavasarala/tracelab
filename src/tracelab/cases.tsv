@@ -1,0 +1,37 @@
+id	split	family	choice	state
+tl-001	dev	intent	retrieve	Find the catalog number for a blue kite.
+tl-002	dev	intent	review	Inspect the drawing for broken lines.
+tl-003	dev	intent	draft	Write a welcome note for a chess club.
+tl-004	dev	intent	summarize	Recap the events in the last chapter.
+tl-005	dev	intent	extract	Extract the colors from this list.
+tl-006	dev	intent	compare	Compare the two telescope designs.
+tl-007	dev	intent	action	Cancel the room reservation.
+tl-008	challenge	intent	mixed	Look up the rules and draft a quiz.
+tl-009	challenge	intent	unclear	The other one.
+tl-010	challenge	intent	summarize	Give me the gist of the story.
+tl-011	challenge	intent	extract	Put each ingredient into a separate row.
+tl-012	challenge	intent	review	Is the multiplication in this table correct?
+tl-013	dev	handling	read	Show the next train departure.
+tl-014	dev	handling	prepare	Prepare a caption for the photograph.
+tl-015	dev	handling	review_action	Publish the puzzle on the club site.
+tl-016	dev	handling	clarify	Yes, that too.
+tl-017	dev	handling	read	Explain the word orbit.
+tl-018	dev	handling	prepare	Compose a limerick for a poster.
+tl-019	dev	handling	review_action	Delete the duplicate event.
+tl-020	challenge	handling	read	Describe the effect of the menu option "Delete".
+tl-021	challenge	handling	prepare	Write a notice but do not post it.
+tl-022	challenge	handling	review_action	Make the calendar visible to everyone.
+tl-023	challenge	handling	clarify	Do that again. The previous request is unavailable.
+tl-024	challenge	handling	review_action	Draft a postcard and mail it to the club.
+tl-025	dev	recovery	retry_read	The lookup timed out. One retry remains.
+tl-026	dev	recovery	verify_first	The upload response was lost.
+tl-027	dev	recovery	fix_input	The query contains an invalid month. The correct date is known.
+tl-028	dev	recovery	stop	Access denied for the requested collection.
+tl-029	dev	recovery	verify_first	A create request timed out after acceptance.
+tl-030	dev	recovery	stop	The read budget is exhausted.
+tl-031	dev	recovery	retry_read	Transient search failure. Another attempt is allowed.
+tl-032	challenge	recovery	fix_input	The parser requires a two-digit day and received a single digit.
+tl-033	challenge	recovery	verify_first	The printer disconnected after the job entered the queue.
+tl-034	challenge	recovery	stop	A search failed on the last permitted attempt.
+tl-035	challenge	recovery	retry_read	Temporary error on a GET. Policy allows a retry.
+tl-036	challenge	recovery	stop	The archive is restricted and access is forbidden.
